@@ -1,0 +1,2243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoEval360 — Project Intelligence Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --bg2: #ffffff;
+        --bg3: #f0f2f5;
+        --bg4: #e8ebf0;
+        --border: #dde1e9;
+        --border2: #c8cdd8;
+        --text: #1a2233;
+        --text2: #4a5568;
+        --text3: #9aa3b2;
+        --accent: #1a6ef5;
+        --accent2: #0d4fbf;
+        --green: #12a150;
+        --green2: #0d7a3c;
+        --yellow: #c07b12;
+        --red: #d92d20;
+        --purple: #7c3aed;
+        --orange: #d97706;
+        --mono: "JetBrains Mono", monospace;
+        --sans: "Syne", sans-serif;
+        --r: 6px;
+        --r2: 10px;
+        --shadow:
+          0 2px 12px rgba(26, 34, 51, 0.08), 0 1px 3px rgba(26, 34, 51, 0.05);
+        --shadow-md: 0 4px 20px rgba(26, 34, 51, 0.1);
+        --glow: 0 0 0 3px rgba(26, 110, 245, 0.15);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(26, 110, 245, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 110, 245, 0.035) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .shell {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 28px 0 24px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 28px;
+        animation: fadeDown 0.5s ease both;
+      }
+      .logo {
+        font-family: var(--sans);
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      .tagline {
+        color: var(--text3);
+        font-size: 11px;
+        margin-top: 4px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .status-bar {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .status-dot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--text2);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--text3);
+      }
+      .dot.live {
+        background: var(--green);
+        box-shadow: 0 0 0 3px rgba(18, 161, 80, 0.2);
+        animation: pulse 2s infinite;
+      }
+      .dot.warn {
+        background: var(--yellow);
+      }
+      .dot.err {
+        background: var(--red);
+      }
+
+      /* SUBMIT */
+      .submit-panel {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        padding: 22px 26px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+        animation: fadeUp 0.5s 0.1s ease both;
+      }
+      .panel-label {
+        font-family: var(--sans);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 13px;
+      }
+      .submit-row {
+        display: flex;
+        gap: 10px;
+      }
+      .repo-input {
+        flex: 1;
+        background: var(--bg3);
+        border: 1px solid var(--border2);
+        border-radius: var(--r);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 10px 14px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .repo-input:focus {
+        border-color: var(--accent);
+        box-shadow: var(--glow);
+        background: #fff;
+      }
+      .repo-input::placeholder {
+        color: var(--text3);
+      }
+      .btn {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 20px;
+        border-radius: var(--r);
+        border: none;
+        cursor: pointer;
+        transition: all 0.18s;
+        white-space: nowrap;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: #1558cc;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 110, 245, 0.25);
+      }
+      .btn-secondary {
+        background: var(--bg3);
+        color: var(--text2);
+        border: 1px solid var(--border2);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(26, 110, 245, 0.05);
+      }
+      .btn-purple {
+        background: var(--purple);
+        color: #fff;
+      }
+      .btn-purple:hover:not(:disabled) {
+        background: #6526d4;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.25);
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 11px;
+      }
+      .submit-msg {
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .submit-msg.ok {
+        color: var(--green);
+      }
+      .submit-msg.err {
+        color: var(--red);
+      }
+      .submit-msg.inf {
+        color: var(--accent);
+      }
+
+      /* ── PROPOSAL PANEL (new) ────────────────────────── */
+      .proposal-panel {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        animation: fadeUp 0.5s 0.15s ease both;
+      }
+      .proposal-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(
+          90deg,
+          rgba(124, 58, 237, 0.04) 0%,
+          var(--bg3) 100%
+        );
+      }
+      .proposal-panel-label {
+        font-family: var(--sans);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--purple);
+      }
+      .proposal-panel-body {
+        padding: 18px 22px;
+      }
+      .proposal-upload-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .file-drop-zone {
+        flex: 1;
+        border: 1.5px dashed var(--border2);
+        border-radius: var(--r);
+        padding: 12px 16px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--text3);
+        transition: all 0.2s;
+        background: var(--bg3);
+        position: relative;
+      }
+      .file-drop-zone:hover,
+      .file-drop-zone.drag-over {
+        border-color: var(--purple);
+        color: var(--purple);
+        background: rgba(124, 58, 237, 0.04);
+      }
+      .file-drop-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+      }
+      .file-drop-zone .file-name {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .proposal-msg {
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .proposal-msg.ok {
+        color: var(--green);
+      }
+      .proposal-msg.err {
+        color: var(--red);
+      }
+      .proposal-msg.inf {
+        color: var(--purple);
+      }
+
+      /* Proposal status card */
+      .proposal-status {
+        margin-top: 16px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 14px 16px;
+        display: none;
+      }
+      .proposal-status.show {
+        display: block;
+      }
+      .proposal-status-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .proposal-stat {
+      }
+      .proposal-stat-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 3px;
+      }
+      .proposal-stat-val {
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .proposal-source-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 10px;
+        font-weight: 500;
+        padding: 2px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .proposal-source-badge.llm {
+        background: rgba(124, 58, 237, 0.1);
+        color: var(--purple);
+        border: 1px solid rgba(124, 58, 237, 0.25);
+      }
+      .proposal-source-badge.kw {
+        background: rgba(192, 123, 18, 0.1);
+        color: var(--yellow);
+        border: 1px solid rgba(192, 123, 18, 0.25);
+      }
+      .proposal-source-badge.none {
+        background: var(--bg4);
+        color: var(--text3);
+        border: 1px solid var(--border);
+      }
+      .proposal-modules-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .prop-chip {
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(124, 58, 237, 0.08);
+        color: var(--purple);
+        border: 1px solid rgba(124, 58, 237, 0.2);
+      }
+      .proposal-ready-banner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(18, 161, 80, 0.08);
+        border: 1px solid rgba(18, 161, 80, 0.25);
+        border-radius: var(--r);
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--green);
+      }
+
+      /* ANALYSIS BANNER */
+      .analysis-banner {
+        background: rgba(26, 110, 245, 0.06);
+        border: 1px solid rgba(26, 110, 245, 0.25);
+        border-radius: var(--r);
+        padding: 10px 16px;
+        margin-bottom: 16px;
+        font-size: 12px;
+        color: var(--accent);
+        display: none;
+        align-items: center;
+        gap: 10px;
+      }
+      .analysis-banner.show {
+        display: flex;
+      }
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(26, 110, 245, 0.25);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+      .spinner.purple {
+        border-color: rgba(124, 58, 237, 0.25);
+        border-top-color: var(--purple);
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* MAIN GRID */
+      .main-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+        animation: fadeUp 0.5s 0.2s ease both;
+      }
+      @media (max-width: 900px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* CARD */
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg3);
+      }
+      .card-title {
+        font-family: var(--sans);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text2);
+      }
+      .card-body {
+        padding: 18px;
+      }
+
+      /* MODULE SUMMARY */
+      .mod-summary {
+        padding: 20px 18px;
+      }
+      .mod-summary-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .mod-summary-stat:last-child {
+        border-bottom: none;
+      }
+      .mod-summary-label {
+        font-size: 11px;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .mod-summary-val {
+        font-family: var(--sans);
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .mod-summary-val.green {
+        color: var(--green);
+      }
+      .mod-summary-val.yellow {
+        color: var(--yellow);
+      }
+      .mod-summary-val.red {
+        color: var(--red);
+      }
+      .cov-bar-wrap {
+        width: 100%;
+        height: 6px;
+        background: var(--bg4);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .cov-bar {
+        height: 100%;
+        border-radius: 3px;
+        background: var(--accent);
+        transition: width 1s ease;
+      }
+
+      /* REPOS LIST */
+      .repo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        gap: 10px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .repo-item:last-child {
+        border-bottom: none;
+      }
+      .repo-item:hover {
+        background: var(--bg3);
+      }
+      .repo-item.active {
+        background: rgba(26, 110, 245, 0.05);
+        border-left: 2px solid var(--accent);
+      }
+      .repo-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .repo-meta {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .repo-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .btn-analyse {
+        font-family: var(--mono);
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(26, 110, 245, 0.3);
+        background: rgba(26, 110, 245, 0.06);
+        color: var(--accent);
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .btn-analyse:hover {
+        background: rgba(26, 110, 245, 0.12);
+        border-color: var(--accent);
+      }
+      .btn-analyse:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* MODULES GRID */
+      .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        padding: 18px;
+      }
+      .module-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 14px 15px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          border-color 0.2s,
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .module-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+      .module-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+      }
+      .module-card.full::before {
+        background: var(--green);
+      }
+      .module-card.partial::before {
+        background: var(--yellow);
+      }
+      .module-card.stub::before {
+        background: var(--red);
+      }
+      /* proposal origin accent */
+      .module-card.from-proposal::after {
+        content: "P";
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        background: rgba(124, 58, 237, 0.12);
+        color: var(--purple);
+        font-size: 8px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(124, 58, 237, 0.2);
+      }
+      .mod-name {
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 7px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mod-status {
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+      .mod-status.full {
+        color: var(--green);
+      }
+      .mod-status.partial {
+        color: var(--yellow);
+      }
+      .mod-status.stub {
+        color: var(--red);
+      }
+      .mod-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .mod-stat {
+        background: var(--bg4);
+        border-radius: 4px;
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+      }
+      .mod-stat-val {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        line-height: 1;
+      }
+      .mod-stat-key {
+        font-size: 9px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+      }
+
+      /* DEP GRAPH */
+      .dep-canvas-wrap {
+        padding: 18px;
+      }
+      #depCanvas {
+        width: 100%;
+        height: 380px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        display: block;
+      }
+      .dep-legend {
+        display: flex;
+        gap: 20px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .dep-legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        color: var(--text2);
+      }
+      .dep-legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      /* TIMELINE */
+      .timeline-wrap {
+        padding: 0 18px 18px;
+        max-height: 480px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border2) transparent;
+      }
+      .tl-item {
+        display: flex;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .tl-item:last-child {
+        border-bottom: none;
+      }
+      .tl-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .tl-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .tl-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 3px;
+      }
+      .tl-type {
+        font-size: 11px;
+        font-weight: 500;
+        font-family: var(--sans);
+      }
+      .tl-time {
+        font-size: 10px;
+        color: var(--text3);
+        margin-left: auto;
+      }
+      .tl-desc {
+        font-size: 12px;
+        color: var(--text2);
+      }
+      .tl-meta {
+        display: flex;
+        gap: 12px;
+        margin-top: 5px;
+        flex-wrap: wrap;
+      }
+      .tl-tag {
+        font-size: 10px;
+        color: var(--text2);
+        background: var(--bg4);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        padding: 2px 7px;
+      }
+
+      /* EVOLUTION */
+      .evo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+        padding: 18px;
+      }
+      .evo-stat {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+        text-align: center;
+      }
+      .evo-val {
+        font-family: var(--sans);
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .evo-key {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-top: 5px;
+      }
+      .pattern-block {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg3);
+      }
+      .pattern-icon {
+        font-size: 24px;
+      }
+      .pattern-name {
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: capitalize;
+      }
+      .pattern-sub {
+        font-size: 11px;
+        color: var(--text3);
+      }
+      .event-dist {
+        padding: 14px 18px;
+      }
+      .ev-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .ev-label {
+        font-size: 11px;
+        color: var(--text2);
+        width: 130px;
+        flex-shrink: 0;
+      }
+      .ev-bar-wrap {
+        flex: 1;
+        height: 6px;
+        background: var(--bg4);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .ev-bar {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 1s ease;
+      }
+      .ev-count {
+        font-size: 11px;
+        color: var(--text3);
+        width: 20px;
+        text-align: right;
+      }
+
+      /* MAPPING STATS */
+      .mapping-stats {
+        display: flex;
+        gap: 10px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+        background: var(--bg3);
+      }
+      .map-chip {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 5px 10px;
+        font-size: 10px;
+        color: var(--text2);
+      }
+      .map-chip b {
+        color: var(--text);
+      }
+
+      /* BOTTOM GRID */
+      .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 800px) {
+        .bottom-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* SECTION LABEL */
+      .section-label {
+        font-family: var(--sans);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text3);
+        margin: 26px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* MISC */
+      .ctrl-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .refresh-time {
+        font-size: 10px;
+        color: var(--text3);
+        margin-left: auto;
+      }
+      .empty {
+        padding: 30px;
+        text-align: center;
+        color: var(--text3);
+        font-size: 12px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--bg2);
+        border: 1px solid var(--border2);
+        border-radius: var(--r);
+        padding: 12px 18px;
+        font-size: 12px;
+        color: var(--text);
+        box-shadow: var(--shadow-md);
+        z-index: 999;
+        transform: translateY(80px);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- HEADER -->
+      <header class="header">
+        <div>
+          <div class="logo">Auto<span>Eval</span>360</div>
+          <div class="tagline">Multi-Agent Project Intelligence System</div>
+        </div>
+        <div class="status-bar">
+          <div class="status-dot">
+            <div class="dot" id="repoDot"></div>
+            <span>Repo API :5001</span>
+          </div>
+          <div class="ctrl-row">
+            <button class="btn btn-secondary btn-sm" id="refreshAllBtn">
+              ↻ Refresh
+            </button>
+            <span class="refresh-time" id="lastRefresh"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- REPO SUBMIT -->
+      <div class="submit-panel">
+        <div class="panel-label">
+          ▸ Register Repository (live webhook monitoring)
+        </div>
+        <div class="submit-row">
+          <input
+            class="repo-input"
+            id="repoInput"
+            placeholder="https://github.com/owner/repository"
+          />
+          <button class="btn btn-primary" id="submitBtn">
+            Register &amp; Monitor
+          </button>
+        </div>
+        <div id="submitMsg" class="submit-msg"></div>
+      </div>
+
+      <!-- ── PROPOSAL UPLOAD PANEL (new) ──────────────────── -->
+      <div class="proposal-panel">
+        <div class="proposal-panel-head">
+          <span class="proposal-panel-label"
+            >▸ Upload Project Proposal (PDF / DOCX / PPTX)</span
+          >
+          <span id="proposalSourceBadge" class="proposal-source-badge none"
+            >no proposal</span
+          >
+        </div>
+        <div class="proposal-panel-body">
+          <div class="proposal-upload-row">
+            <div class="file-drop-zone" id="dropZone">
+              <input
+                type="file"
+                id="proposalFile"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+              />
+              <span id="dropLabel"
+                >Drop proposal file here or click to browse</span
+              >
+            </div>
+            <button class="btn btn-purple" id="uploadProposalBtn" disabled>
+              Upload &amp; Extract
+            </button>
+          </div>
+          <div id="proposalMsg" class="proposal-msg"></div>
+
+          <!-- Proposal status card — hidden until data arrives -->
+          <div class="proposal-status" id="proposalStatus">
+            <div class="proposal-status-grid">
+              <div class="proposal-stat">
+                <div class="proposal-stat-label">Project Title</div>
+                <div class="proposal-stat-val" id="propTitle">—</div>
+              </div>
+              <div class="proposal-stat">
+                <div class="proposal-stat-label">Modules Identified</div>
+                <div
+                  class="proposal-stat-val"
+                  style="color: var(--purple)"
+                  id="propModCount"
+                >
+                  —
+                </div>
+              </div>
+              <div class="proposal-stat">
+                <div class="proposal-stat-label">Tech Stack</div>
+                <div
+                  class="proposal-stat-val"
+                  id="propTech"
+                  style="font-size: 11px; font-family: var(--mono)"
+                >
+                  —
+                </div>
+              </div>
+              <div class="proposal-stat">
+                <div class="proposal-stat-label">Source</div>
+                <div id="propSource">—</div>
+              </div>
+            </div>
+            <div class="proposal-stat-label" style="margin-bottom: 5px">
+              Proposal Modules (ground truth for evaluation)
+            </div>
+            <div class="proposal-modules-row" id="propModuleChips"></div>
+            <div
+              id="propReadyBanner"
+              class="proposal-ready-banner"
+              style="display: none"
+            >
+              ✓ Proposal graph applied — Tools 5 &amp; 6 will now compare actual
+              code against planned architecture
+            </div>
+          </div>
+
+          <!-- Spinner shown while polling -->
+          <div class="analysis-banner" id="proposalPollBanner">
+            <div class="spinner purple"></div>
+            <span>Extracting proposal… polling for results</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYSIS RUNNING BANNER -->
+      <div class="analysis-banner" id="analysisBanner">
+        <div class="spinner"></div>
+        <span id="bannerText"
+          >Running code analysis (Tools 5 &amp; 6) — dashboard will update
+          automatically…</span
+        >
+      </div>
+
+      <!-- MAIN GRID -->
+      <div class="main-grid">
+        <!-- LEFT: Module Summary -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Analysis Summary</span>
+            <span id="analysisRepo" class="tl-tag">—</span>
+          </div>
+          <div class="mod-summary" id="modSummary">
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Modules Detected</span>
+              <span class="mod-summary-val" id="sumDetected">—</span>
+            </div>
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Fully Implemented</span>
+              <span class="mod-summary-val green" id="sumFull">—</span>
+            </div>
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Partially Implemented</span>
+              <span class="mod-summary-val yellow" id="sumPartial">—</span>
+            </div>
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Stub / Empty</span>
+              <span class="mod-summary-val red" id="sumStub">—</span>
+            </div>
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Total Functions</span>
+              <span class="mod-summary-val" id="sumFunctions">—</span>
+            </div>
+            <div class="mod-summary-stat">
+              <span class="mod-summary-label">Files Analyzed</span>
+              <span class="mod-summary-val" id="sumFiles">—</span>
+            </div>
+            <div style="margin-top: 16px">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 10px;
+                  color: var(--text3);
+                  margin-bottom: 4px;
+                "
+              >
+                <span>Dependency Coverage</span><span id="sumCovPct">—</span>
+              </div>
+              <div class="cov-bar-wrap">
+                <div class="cov-bar" id="sumCovBar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div style="margin-top: 16px">
+              <div
+                style="
+                  font-size: 10px;
+                  color: var(--text3);
+                  text-transform: uppercase;
+                  letter-spacing: 0.08em;
+                  margin-bottom: 6px;
+                "
+              >
+                Detected Modules
+              </div>
+              <div
+                id="detectedChips"
+                style="display: flex; flex-wrap: wrap; gap: 5px"
+              ></div>
+            </div>
+            <div style="margin-top: 12px">
+              <div
+                style="
+                  font-size: 10px;
+                  color: var(--text3);
+                  text-transform: uppercase;
+                  letter-spacing: 0.08em;
+                  margin-bottom: 6px;
+                "
+              >
+                Missing Modules
+              </div>
+              <div
+                id="missingChips"
+                style="display: flex; flex-wrap: wrap; gap: 5px"
+              ></div>
+            </div>
+            <!-- Proposal comparison row (only shows when proposal loaded) -->
+            <div
+              id="proposalCompareRow"
+              style="
+                display: none;
+                margin-top: 14px;
+                padding-top: 12px;
+                border-top: 1px dashed var(--border);
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  color: var(--purple);
+                  text-transform: uppercase;
+                  letter-spacing: 0.08em;
+                  margin-bottom: 6px;
+                "
+              >
+                Proposal Ground Truth
+              </div>
+              <div
+                id="proposalCompareChips"
+                style="display: flex; flex-wrap: wrap; gap: 5px"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Repos -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Monitored Repositories</span>
+            <span id="repoCount" class="tl-tag">0</span>
+          </div>
+          <div
+            id="repoList"
+            style="
+              max-height: 460px;
+              overflow-y: auto;
+              scrollbar-width: thin;
+              scrollbar-color: var(--border2) transparent;
+            "
+          >
+            <div class="empty">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE EVALUATION -->
+      <div class="section-label">Module Evaluation — Tool 6</div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Module Implementation Status</span>
+          <div style="display: flex; gap: 10px">
+            <span style="font-size: 10px; color: var(--green)">■ Full</span>
+            <span style="font-size: 10px; color: var(--yellow)">■ Partial</span>
+            <span style="font-size: 10px; color: var(--red)">■ Stub</span>
+            <span style="font-size: 10px; color: var(--purple)"
+              >P = from proposal</span
+            >
+          </div>
+        </div>
+        <div id="modulesGrid" class="modules-grid">
+          <div class="empty" style="grid-column: 1/-1">
+            No module data yet. Click "Analyse" next to a repo.
+          </div>
+        </div>
+        <div
+          class="mapping-stats"
+          id="mappingStats"
+          style="display: none"
+        ></div>
+      </div>
+
+      <!-- DEPENDENCY GRAPH -->
+      <div class="section-label">Dependency Graph — Tool 5</div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Module Dependency Graph</span>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <span id="depCoverage" class="tl-tag">Coverage: —</span>
+            <label
+              style="
+                font-size: 10px;
+                color: var(--text2);
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                cursor: pointer;
+              "
+            >
+              <input
+                type="checkbox"
+                id="showProposalGraph"
+                style="cursor: pointer"
+              />
+              Show proposal edges
+            </label>
+          </div>
+        </div>
+        <div class="dep-canvas-wrap">
+          <canvas id="depCanvas"></canvas>
+          <div class="dep-legend" id="depLegend"></div>
+          <div id="missingEdgesInfo" style="margin-top: 12px"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM -->
+      <div class="section-label">Commit Activity — Tool 3</div>
+      <div class="bottom-grid">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Commit Evolution</span>
+          </div>
+          <div
+            id="patternBlock"
+            class="pattern-block"
+            style="display: none"
+          ></div>
+          <div id="evoGrid" class="evo-grid">
+            <div class="empty" style="grid-column: 1/-1">
+              Select a repo to view evolution.
+            </div>
+          </div>
+          <div id="eventDist" class="event-dist"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Commit Timeline</span>
+            <button class="btn btn-secondary btn-sm" id="tlRefreshBtn">
+              ↻
+            </button>
+          </div>
+          <div class="timeline-wrap" id="timeline">
+            <div class="empty">No events yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const API = "http://localhost:5001";
+      const REFRESH_MS = 15000;
+
+      let activeOwner = null;
+      let activeName = null;
+      let refreshTimer = null;
+      let analysisInFlight = new Set();
+      let proposalPollTimer = null;
+
+      // Cached proposal data (updated by polling)
+      let proposalData = null;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        checkApi();
+        loadRepos();
+        loadAllEvents();
+        loadModules();
+        loadProposal(); // <-- check for existing proposal on load
+        startRefresh();
+
+        document
+          .getElementById("submitBtn")
+          .addEventListener("click", submitRepo);
+        document
+          .getElementById("repoInput")
+          .addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submitRepo();
+          });
+        document
+          .getElementById("refreshAllBtn")
+          .addEventListener("click", refreshAll);
+        document
+          .getElementById("tlRefreshBtn")
+          .addEventListener("click", () =>
+            activeOwner
+              ? loadRepoEvents(activeOwner, activeName)
+              : loadAllEvents(),
+          );
+
+        // Proposal file selection
+        const fileInput = document.getElementById("proposalFile");
+        const dropZone = document.getElementById("dropZone");
+        const uploadBtn = document.getElementById("uploadProposalBtn");
+
+        fileInput.addEventListener("change", () => {
+          if (fileInput.files.length) {
+            document.getElementById("dropLabel").innerHTML =
+              `<span class="file-name">${fileInput.files[0].name}</span>`;
+            uploadBtn.disabled = false;
+          }
+        });
+
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("drag-over");
+        });
+        dropZone.addEventListener("dragleave", () =>
+          dropZone.classList.remove("drag-over"),
+        );
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("drag-over");
+          const dt = e.dataTransfer;
+          if (dt.files.length) {
+            fileInput.files = dt.files;
+            document.getElementById("dropLabel").innerHTML =
+              `<span class="file-name">${dt.files[0].name}</span>`;
+            uploadBtn.disabled = false;
+          }
+        });
+
+        uploadBtn.addEventListener("click", uploadProposal);
+
+        // Proposal graph overlay toggle
+        document
+          .getElementById("showProposalGraph")
+          .addEventListener("change", () => {
+            if (proposalData) reDrawDepGraph();
+          });
+      });
+
+      // ── API health ─────────────────────────────────────────
+      async function checkApi() {
+        const dot = document.getElementById("repoDot");
+        try {
+          const r = await fetch(API + "/api/health", {
+            signal: AbortSignal.timeout(3000),
+          });
+          dot.className = "dot " + (r.ok ? "live" : "warn");
+        } catch {
+          dot.className = "dot err";
+        }
+      }
+
+      // ── Register repo ──────────────────────────────────────
+      async function submitRepo() {
+        const url = document.getElementById("repoInput").value.trim();
+        const msg = document.getElementById("submitMsg");
+        const btn = document.getElementById("submitBtn");
+        if (!url) return;
+        btn.disabled = true;
+        msg.className = "submit-msg inf";
+        msg.textContent = "⏳ Registering…";
+        try {
+          const r = await fetch(API + "/api/submit-repo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo_url: url }),
+          });
+          const d = await r.json();
+          if (!r.ok) {
+            msg.className = "submit-msg err";
+            msg.textContent = "✗ " + d.error;
+            btn.disabled = false;
+            return;
+          }
+          msg.className = "submit-msg ok";
+          msg.textContent =
+            "✓ " + (d.message || "Registered") + " — starting analysis…";
+          document.getElementById("repoInput").value = "";
+          toast("Repository registered — analysis starting", "ok");
+          const owner = d.owner || url.split("/").slice(-2)[0];
+          const repoName = d.repo_name || url.split("/").slice(-1)[0];
+          await loadRepos();
+          if (owner && repoName && owner !== "undefined")
+            triggerAnalysis(owner, repoName);
+          else toast("Registered — click Analyse to start analysis", "ok");
+          setTimeout(() => {
+            msg.textContent = "";
+            btn.disabled = false;
+          }, 4000);
+        } catch (e) {
+          msg.className = "submit-msg err";
+          msg.textContent = "✗ " + e.message;
+          btn.disabled = false;
+        }
+      }
+
+      // ── Upload proposal ────────────────────────────────────
+      async function uploadProposal() {
+        const fileInput = document.getElementById("proposalFile");
+        const msg = document.getElementById("proposalMsg");
+        const btn = document.getElementById("uploadProposalBtn");
+
+        if (!fileInput.files.length) return;
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        if (activeName) formData.append("repo_name", activeName);
+
+        btn.disabled = true;
+        msg.className = "proposal-msg inf";
+        msg.textContent = "⏳ Uploading and extracting…";
+
+        try {
+          const r = await fetch(API + "/api/upload-proposal", {
+            method: "POST",
+            body: formData,
+          });
+          const d = await r.json();
+          if (!r.ok) {
+            msg.className = "proposal-msg err";
+            msg.textContent = "✗ " + (d.error || r.status);
+            btn.disabled = false;
+            return;
+          }
+          msg.className = "proposal-msg ok";
+          msg.textContent = "✓ Uploaded — extracting modules in background…";
+          toast("Proposal uploaded — polling for results", "ok");
+          startProposalPolling();
+        } catch (e) {
+          msg.className = "proposal-msg err";
+          msg.textContent = "✗ " + e.message;
+          btn.disabled = false;
+        }
+      }
+
+      // ── Proposal polling ───────────────────────────────────
+      function startProposalPolling() {
+        const banner = document.getElementById("proposalPollBanner");
+        banner.classList.add("show");
+        if (proposalPollTimer) clearInterval(proposalPollTimer);
+        let attempts = 0;
+        proposalPollTimer = setInterval(async () => {
+          attempts++;
+          const data = await loadProposal();
+          if (data && data.ready) {
+            clearInterval(proposalPollTimer);
+            proposalPollTimer = null;
+            banner.classList.remove("show");
+            document.getElementById("uploadProposalBtn").disabled = false;
+            toast("Proposal extracted — modules applied as ground truth", "ok");
+          }
+          if (attempts > 30) {
+            clearInterval(proposalPollTimer);
+            banner.classList.remove("show");
+            document.getElementById("uploadProposalBtn").disabled = false;
+            toast("Proposal extraction timed out — check server logs", "err");
+          }
+        }, 5000);
+      }
+
+      // ── Load and render proposal ───────────────────────────
+      async function loadProposal() {
+        try {
+          const d = await fetch(API + "/api/proposal").then((r) => r.json());
+          proposalData = d;
+          renderProposalStatus(d);
+          return d;
+        } catch {
+          return null;
+        }
+      }
+
+      function renderProposalStatus(d) {
+        if (!d) return;
+
+        // Badge
+        const badge = document.getElementById("proposalSourceBadge");
+        if (d.source === "llm") {
+          badge.className = "proposal-source-badge llm";
+          badge.textContent = "LLM extracted";
+        } else if (d.source === "keyword_fallback") {
+          badge.className = "proposal-source-badge kw";
+          badge.textContent = "keyword fallback";
+        } else {
+          badge.className = "proposal-source-badge none";
+          badge.textContent = "no proposal";
+        }
+
+        const panel = document.getElementById("proposalStatus");
+
+        if (!d.ready && !d.file_path) {
+          panel.classList.remove("show");
+          return;
+        }
+        panel.classList.add("show");
+
+        document.getElementById("propTitle").textContent =
+          d.project_title || "(untitled)";
+        document.getElementById("propModCount").textContent = (
+          d.proposal_modules || []
+        ).length;
+
+        const tech = (d.technology_stack || []).slice(0, 5).join(", ");
+        document.getElementById("propTech").textContent = tech || "—";
+
+        // Source badge inside card
+        const src = d.source || "none";
+        document.getElementById("propSource").innerHTML =
+          `<span class="proposal-source-badge ${src === "llm" ? "llm" : src === "keyword_fallback" ? "kw" : "none"}">${src}</span>`;
+
+        // Module chips
+        const chips = document.getElementById("propModuleChips");
+        chips.innerHTML = (d.proposal_modules || []).length
+          ? d.proposal_modules
+              .map((m) => `<span class="prop-chip">${m}</span>`)
+              .join("")
+          : `<span style="font-size:10px;color:var(--text3)">none yet</span>`;
+
+        // Ready banner
+        const rb = document.getElementById("propReadyBanner");
+        rb.style.display = d.ready ? "flex" : "none";
+
+        // Proposal compare row in summary card
+        if (d.ready && (d.proposal_modules || []).length) {
+          const row = document.getElementById("proposalCompareRow");
+          row.style.display = "block";
+          document.getElementById("proposalCompareChips").innerHTML =
+            d.proposal_modules
+              .map(
+                (m) =>
+                  `<span style="background:rgba(124,58,237,0.08);color:var(--purple);border:1px solid rgba(124,58,237,0.2);border-radius:4px;padding:2px 8px;font-size:10px">${m}</span>`,
+              )
+              .join("");
+          // Redraw dep graph with proposal overlay option
+          reDrawDepGraph();
+        }
+      }
+
+      // ── Trigger analysis ───────────────────────────────────
+      async function triggerAnalysis(owner, repoName) {
+        const key = owner + "/" + repoName;
+        if (analysisInFlight.has(key)) return;
+        analysisInFlight.add(key);
+        showBanner(`Running code analysis for ${key}…`);
+        updateAnalyseButtons();
+        try {
+          const r = await fetch(`${API}/api/analyse/${owner}/${repoName}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+          if (r.status === 202) {
+            pollForAnalysis(owner, repoName);
+          } else {
+            const d = await r.json().catch(() => ({}));
+            toast("Analysis failed: " + (d.error || r.status), "err");
+            analysisInFlight.delete(key);
+            if (!analysisInFlight.size) hideBanner();
+            updateAnalyseButtons();
+          }
+        } catch (e) {
+          toast("Could not reach analysis endpoint: " + e.message, "err");
+          analysisInFlight.delete(key);
+          if (!analysisInFlight.size) hideBanner();
+          updateAnalyseButtons();
+        }
+      }
+
+      async function pollForAnalysis(owner, repoName) {
+        const key = owner + "/" + repoName;
+        let attempts = 0;
+        const poll = async () => {
+          attempts++;
+          try {
+            const d = await fetch(API + "/api/modules").then((r) => r.json());
+            if (d.ready) {
+              analysisInFlight.delete(key);
+              if (!analysisInFlight.size) hideBanner();
+              updateAnalyseButtons();
+              renderSummary(d);
+              renderModules(d);
+              renderDepGraph(d);
+              toast(`Analysis complete for ${key}`, "ok");
+              if (!activeOwner) selectRepo(owner, repoName);
+              return;
+            }
+          } catch {}
+          if (attempts < 30) setTimeout(poll, 8000);
+          else {
+            analysisInFlight.delete(key);
+            if (!analysisInFlight.size) hideBanner();
+            updateAnalyseButtons();
+            toast("Analysis timed out — check server logs", "err");
+          }
+        };
+        setTimeout(poll, 8000);
+      }
+
+      function showBanner(text) {
+        document.getElementById("bannerText").textContent = text;
+        document.getElementById("analysisBanner").classList.add("show");
+      }
+      function hideBanner() {
+        document.getElementById("analysisBanner").classList.remove("show");
+      }
+      function updateAnalyseButtons() {
+        document.querySelectorAll(".btn-analyse").forEach((btn) => {
+          const key = btn.dataset.key;
+          btn.disabled = analysisInFlight.has(key);
+          btn.textContent = analysisInFlight.has(key)
+            ? "⏳ analysing…"
+            : "Analyse";
+        });
+      }
+
+      // ── Load repos ─────────────────────────────────────────
+      async function loadRepos() {
+        try {
+          const repos = await fetch(API + "/api/repos").then((r) => r.json());
+          document.getElementById("repoCount").textContent = repos.length;
+          const el = document.getElementById("repoList");
+          if (!repos.length) {
+            el.innerHTML = '<div class="empty">No repos yet</div>';
+            return;
+          }
+          el.innerHTML = repos
+            .map((repo) => {
+              const key = repo.owner + "/" + repo.repo_name;
+              const isActive =
+                activeOwner === repo.owner && activeName === repo.repo_name;
+              const inFlight = analysisInFlight.has(key);
+              return `<div class="repo-item ${isActive ? "active" : ""}" onclick="selectRepo('${repo.owner}','${repo.repo_name}')">
+              <div>
+                <div class="repo-name">${repo.owner}/<b>${repo.repo_name}</b></div>
+                <div class="repo-meta">Added ${fmtDate(repo.created_at)}</div>
+              </div>
+              <div class="repo-actions">
+                <button class="btn-analyse" data-key="${key}"
+                  onclick="event.stopPropagation();triggerAnalysis('${repo.owner}','${repo.repo_name}')"
+                  ${inFlight ? "disabled" : ""}>${inFlight ? "⏳ analysing…" : "Analyse"}
+                </button>
+                <div class="dot live"></div>
+              </div>
+            </div>`;
+            })
+            .join("");
+        } catch {
+          document.getElementById("repoList").innerHTML =
+            '<div class="empty">Cannot reach API</div>';
+        }
+      }
+
+      function selectRepo(owner, name) {
+        activeOwner = owner;
+        activeName = name;
+        document.getElementById("analysisRepo").textContent =
+          owner + "/" + name;
+        loadRepoEvents(owner, name);
+        loadRepoEvolution(owner, name);
+        loadModules();
+        loadRepos();
+      }
+
+      // ── Modules ────────────────────────────────────────────
+      async function loadModules() {
+        try {
+          const d = await fetch(API + "/api/modules").then((r) => r.json());
+          if (!d.ready) return;
+          renderSummary(d);
+          renderModules(d);
+          renderDepGraph(d);
+        } catch {}
+      }
+
+      function renderSummary(d) {
+        const mods = d.repository_modules || [];
+        document.getElementById("sumDetected").textContent = mods.length;
+        document.getElementById("sumFull").textContent =
+          d.fully_implemented || 0;
+        document.getElementById("sumPartial").textContent =
+          d.partially_implemented || 0;
+        document.getElementById("sumStub").textContent = d.stub_or_empty || 0;
+        document.getElementById("sumFunctions").textContent =
+          d.total_functions || 0;
+        document.getElementById("sumFiles").textContent = d.files_analyzed || 0;
+        const cov = d.dependency_coverage || 0;
+        document.getElementById("sumCovPct").textContent = pct(cov);
+        document.getElementById("sumCovBar").style.width =
+          (cov * 100).toFixed(1) + "%";
+        document.getElementById("sumCovBar").style.background =
+          cov >= 0.7
+            ? "var(--green)"
+            : cov >= 0.4
+              ? "var(--yellow)"
+              : "var(--red)";
+        chips("detectedChips", mods, "rgba(18,161,80,0.1)", "var(--green)");
+        chips(
+          "missingChips",
+          d.missing_modules || [],
+          "rgba(217,45,32,0.08)",
+          "var(--red)",
+        );
+      }
+
+      function chips(elId, arr, bg, color) {
+        document.getElementById(elId).innerHTML = arr.length
+          ? arr
+              .map(
+                (m) =>
+                  `<span style="background:${bg};color:${color};border:1px solid ${color}33;border-radius:4px;padding:2px 8px;font-size:10px">${m}</span>`,
+              )
+              .join("")
+          : `<span style="font-size:10px;color:var(--text3)">none</span>`;
+      }
+
+      function renderModules(d) {
+        const ast = d.ast_features || {};
+        const scores = d.module_scores || {};
+        const propMods = new Set(d.proposal_modules || []);
+        const grid = document.getElementById("modulesGrid");
+
+        if (!Object.keys(ast).length) {
+          grid.innerHTML =
+            '<div class="empty" style="grid-column:1/-1">No module data yet.</div>';
+          return;
+        }
+        grid.innerHTML = Object.entries(ast)
+          .map(([mod, info]) => {
+            const cls =
+              info.status === "fully_implemented"
+                ? "full"
+                : info.status === "partially_implemented"
+                  ? "partial"
+                  : "stub";
+            const label =
+              cls === "full"
+                ? "Fully Implemented"
+                : cls === "partial"
+                  ? "Partially Implemented"
+                  : "Stub / Empty";
+            const sc = scores[mod] || {};
+            const fromP = propMods.has(mod) ? " from-proposal" : "";
+            return `<div class="module-card ${cls}${fromP}">
+            <div class="mod-name" title="${mod}">${mod}</div>
+            <div class="mod-status ${cls}">${label}</div>
+            <div class="mod-stats">
+              <div class="mod-stat"><div class="mod-stat-val">${info.functions || 0}</div><div class="mod-stat-key">Functions</div></div>
+              <div class="mod-stat"><div class="mod-stat-val">${info.loc || 0}</div><div class="mod-stat-key">LOC</div></div>
+              <div class="mod-stat"><div class="mod-stat-val">${info.cyclomatic_complexity || 0}</div><div class="mod-stat-key">Complexity</div></div>
+              <div class="mod-stat"><div class="mod-stat-val">${sc.combined_score !== undefined ? (sc.combined_score * 100).toFixed(0) + "%" : "—"}</div><div class="mod-stat-key">Score</div></div>
+            </div>
+          </div>`;
+          })
+          .join("");
+
+        const ms = d.mapping_stats;
+        if (ms) {
+          const el = document.getElementById("mappingStats");
+          el.style.display = "flex";
+          el.innerHTML = `
+            <div class="map-chip">Total files: <b>${ms.total_files}</b></div>
+            <div class="map-chip">Clear: <b>${ms.clear_files}</b></div>
+            <div class="map-chip">LLM-resolved: <b>${ms.ambiguous_files}</b></div>
+            <div class="map-chip">Model: <b>${ms.llm_model || "—"}</b></div>
+            <div class="map-chip">LLM: <b>${ms.llm_available ? "✓ available" : "✗ fallback"}</b></div>`;
+        }
+      }
+
+      // Stored last dep data for redraw
+      let _lastDepData = null;
+
+      function renderDepGraph(d) {
+        _lastDepData = d;
+        const cov = d.dependency_coverage;
+        if (cov !== undefined)
+          document.getElementById("depCoverage").textContent =
+            "Coverage: " + pct(cov);
+        if ((d.missing_edges || []).length)
+          document.getElementById("missingEdgesInfo").innerHTML =
+            `<div style="font-size:10px;color:var(--red)">⚠ Missing edges: ${d.missing_edges.map((e) => e.join(" → ")).join(", ")}</div>`;
+        reDrawDepGraph();
+      }
+
+      function reDrawDepGraph() {
+        const d = _lastDepData;
+        if (!d) return;
+        const showProp = document.getElementById("showProposalGraph").checked;
+        const graph = d.dependency_graph || {};
+        const modules = d.repository_modules || Object.keys(graph);
+        const propGraph =
+          showProp && proposalData && proposalData.proposal_graph
+            ? proposalData.proposal_graph
+            : null;
+        drawDepGraph(graph, modules, propGraph);
+      }
+
+      function drawDepGraph(graph, modules, proposalGraph) {
+        const canvas = document.getElementById("depCanvas");
+        const dpr = window.devicePixelRatio || 1;
+        const W = canvas.offsetWidth || 800,
+          H = canvas.offsetHeight || 380;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        if (!modules.length) {
+          ctx.fillStyle = "#9aa3b2";
+          ctx.font = "13px JetBrains Mono,monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("No dependency data yet", W / 2, H / 2);
+          return;
+        }
+
+        const palette = [
+          "#1a6ef5",
+          "#12a150",
+          "#7c3aed",
+          "#d97706",
+          "#ec4899",
+          "#0891b2",
+          "#c07b12",
+          "#d92d20",
+        ];
+        const modColor = {};
+        modules.forEach((m, i) => {
+          modColor[m] = palette[i % palette.length];
+        });
+
+        const cx = W / 2,
+          cy = H / 2,
+          R = Math.min(W, H) * 0.34;
+        const pos = {};
+        modules.forEach((m, i) => {
+          const a = (2 * Math.PI * i) / modules.length - Math.PI / 2;
+          pos[m] = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+        });
+
+        // Draw proposal edges (dashed, purple) first so they're behind actual edges
+        if (proposalGraph) {
+          Object.entries(proposalGraph).forEach(([src, targets]) => {
+            (Array.isArray(targets) ? targets : []).forEach((tgt) => {
+              if (!pos[src] || !pos[tgt]) return;
+              const s = pos[src],
+                t = pos[tgt];
+              const dx = t.x - s.x,
+                dy = t.y - s.y;
+              const len = Math.sqrt(dx * dx + dy * dy);
+              const ux = dx / len,
+                uy = dy / len,
+                nr = 18;
+              ctx.save();
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(s.x + ux * nr, s.y + uy * nr);
+              ctx.lineTo(t.x - ux * (nr + 8), t.y - uy * (nr + 8));
+              ctx.strokeStyle = "#7c3aed44";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+            });
+          });
+        }
+
+        // Draw actual edges
+        Object.entries(graph).forEach(([src, targets]) => {
+          (Array.isArray(targets) ? targets : []).forEach((tgt) => {
+            if (!pos[src] || !pos[tgt]) return;
+            const s = pos[src],
+              t = pos[tgt];
+            const dx = t.x - s.x,
+              dy = t.y - s.y,
+              len = Math.sqrt(dx * dx + dy * dy);
+            const ux = dx / len,
+              uy = dy / len,
+              nr = 18;
+            ctx.beginPath();
+            ctx.moveTo(s.x + ux * nr, s.y + uy * nr);
+            ctx.lineTo(t.x - ux * (nr + 8), t.y - uy * (nr + 8));
+            ctx.strokeStyle = modColor[src] + "66";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            const ax = t.x - ux * (nr + 8),
+              ay = t.y - uy * (nr + 8);
+            const angle = Math.atan2(dy, dx);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(
+              ax - 10 * Math.cos(angle - 0.4),
+              ay - 10 * Math.sin(angle - 0.4),
+            );
+            ctx.lineTo(
+              ax - 10 * Math.cos(angle + 0.4),
+              ay - 10 * Math.sin(angle + 0.4),
+            );
+            ctx.closePath();
+            ctx.fillStyle = modColor[src] + "cc";
+            ctx.fill();
+          });
+        });
+
+        // Draw nodes
+        modules.forEach((m) => {
+          const { x, y } = pos[m],
+            col = modColor[m];
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, 22);
+          grad.addColorStop(0, col + "30");
+          grad.addColorStop(1, "transparent");
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, 2 * Math.PI);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, 18, 0, 2 * Math.PI);
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+          const label = m.replace(/_?(module|handler|service|agent)$/i, "");
+          ctx.fillStyle = col;
+          ctx.font = "10px 'JetBrains Mono',monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x, y + 30);
+        });
+
+        document.getElementById("depLegend").innerHTML = modules
+          .map(
+            (m) =>
+              `<div class="dep-legend-item"><div class="dep-legend-dot" style="background:${modColor[m]}"></div><span>${m}</span></div>`,
+          )
+          .join("");
+
+        if (proposalGraph) {
+          document.getElementById("depLegend").innerHTML +=
+            `<div class="dep-legend-item"><div style="width:20px;height:2px;background:var(--purple);opacity:0.4;border-top:2px dashed var(--purple)"></div><span style="color:var(--purple)">proposal edges</span></div>`;
+        }
+      }
+
+      // ── Events / Timeline ──────────────────────────────────
+      async function loadAllEvents() {
+        try {
+          const events = await fetch(API + "/api/all-events").then((r) =>
+            r.json(),
+          );
+          renderTimeline(events);
+        } catch {
+          document.getElementById("timeline").innerHTML =
+            '<div class="empty">Cannot reach API</div>';
+        }
+      }
+
+      async function loadRepoEvents(owner, name) {
+        try {
+          const events = await fetch(`${API}/api/events/${owner}/${name}`).then(
+            (r) => r.json(),
+          );
+          renderTimeline(events);
+        } catch {}
+      }
+
+      function renderTimeline(events) {
+        const el = document.getElementById("timeline");
+        if (!events.length) {
+          el.innerHTML = '<div class="empty">No commits yet.</div>';
+          return;
+        }
+        el.innerHTML = events
+          .map((ev) => {
+            const { icon, color } = evStyle(ev.event_type);
+            return `<div class="tl-item">
+            <div class="tl-icon" style="background:${color}15;border:1px solid ${color}30">${icon}</div>
+            <div class="tl-body">
+              <div class="tl-head">
+                <span class="tl-type" style="color:${color}">${fmtType(ev.event_type)}</span>
+                <span class="tl-time">${fmtAgo(ev.timestamp)}</span>
+              </div>
+              <div class="tl-desc">${ev.description}</div>
+              <div class="tl-meta">
+                <span class="tl-tag">📄 ${ev.files_changed} file${ev.files_changed !== 1 ? "s" : ""}</span>
+                <span class="tl-tag">${ev.commit_sha.substring(0, 7)}</span>
+                ${ev.repo_name ? `<span class="tl-tag">${ev.owner}/${ev.repo_name}</span>` : ""}
+              </div>
+            </div>
+          </div>`;
+          })
+          .join("");
+      }
+
+      async function loadRepoEvolution(owner, name) {
+        try {
+          const d = await fetch(`${API}/api/evolution/${owner}/${name}`).then(
+            (r) => r.json(),
+          );
+          if (d.error) return;
+          renderEvolution(d);
+        } catch {}
+      }
+
+      function renderEvolution(d) {
+        const pat = d.development_pattern || {};
+        const pb = document.getElementById("patternBlock");
+        pb.style.display = "flex";
+        const icons = {
+          bulk_upload: "📦",
+          gradual_development: "🌱",
+          mixed_development: "⚡",
+          no_commits: "○",
+        };
+        pb.innerHTML = `<div class="pattern-icon">${icons[pat.pattern] || "📊"}</div>
+          <div>
+            <div class="pattern-name">${(pat.pattern || "unknown").replace(/_/g, " ")}</div>
+            <div class="pattern-sub">
+              ${pat.first_commit_percentage ? "First commit: " + pat.first_commit_percentage : ""}
+              ${pat.avg_files_per_commit ? "Avg files/commit: " + pat.avg_files_per_commit : ""}
+              ${pat.total_commits ? "· " + pat.total_commits + " commits" : ""}
+            </div>
+          </div>`;
+        const se = d.storage_efficiency || {};
+        document.getElementById("evoGrid").innerHTML = [
+          { val: d.total_commits || 0, key: "Commits" },
+          { val: d.total_files_touched || 0, key: "Files Touched" },
+          { val: se.full_code_stored || 0, key: "Full Snapshots" },
+          { val: se.patch_only || 0, key: "Patch Only" },
+          { val: se.efficiency_percentage || "0%", key: "Storage Saved" },
+        ]
+          .map(
+            (s) =>
+              `<div class="evo-stat"><div class="evo-val">${s.val}</div><div class="evo-key">${s.key}</div></div>`,
+          )
+          .join("");
+
+        const dist = d.event_distribution || {};
+        const total = Object.values(dist).reduce((a, b) => a + b, 0) || 1;
+        const colors = [
+          "#1a6ef5",
+          "#12a150",
+          "#7c3aed",
+          "#d97706",
+          "#ec4899",
+          "#c07b12",
+          "#d92d20",
+          "#0891b2",
+        ];
+        document.getElementById("eventDist").innerHTML = Object.entries(dist)
+          .sort((a, b) => b[1] - a[1])
+          .map(
+            ([type, count], i) => `
+            <div class="ev-row">
+              <div class="ev-label">${fmtType(type)}</div>
+              <div class="ev-bar-wrap"><div class="ev-bar" style="width:${((count / total) * 100).toFixed(1)}%;background:${colors[i % colors.length]}"></div></div>
+              <div class="ev-count">${count}</div>
+            </div>`,
+          )
+          .join("");
+      }
+
+      // ── Refresh ────────────────────────────────────────────
+      function startRefresh() {
+        refreshTimer = setInterval(refreshAll, REFRESH_MS);
+      }
+      async function refreshAll() {
+        checkApi();
+        await loadRepos();
+        await loadModules();
+        await loadProposal();
+        activeOwner
+          ? await loadRepoEvents(activeOwner, activeName)
+          : await loadAllEvents();
+        document.getElementById("lastRefresh").textContent =
+          "Updated " + fmtAgo(new Date().toISOString());
+      }
+
+      // ── Utils ──────────────────────────────────────────────
+      function toast(msg, type) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.borderColor =
+          type === "ok"
+            ? "var(--green)"
+            : type === "err"
+              ? "var(--red)"
+              : "var(--accent)";
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 3500);
+      }
+      function pct(v) {
+        return (v * 100).toFixed(1) + "%";
+      }
+      function fmtDate(s) {
+        return new Date(s).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+      function fmtAgo(s) {
+        const m = Math.floor((Date.now() - new Date(s).getTime()) / 60000);
+        if (m < 1) return "just now";
+        if (m < 60) return m + "m ago";
+        if (m < 1440) return Math.floor(m / 60) + "h ago";
+        return Math.floor(m / 1440) + "d ago";
+      }
+      function fmtType(t) {
+        return (t || "")
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+      function evStyle(type) {
+        const map = {
+          major_feature: { icon: "🚀", color: "#7c3aed" },
+          new_module: { icon: "📦", color: "#2563eb" },
+          dependency_update: { icon: "📚", color: "#d97706" },
+          config_change: { icon: "⚙️", color: "#4f46e5" },
+          documentation: { icon: "📝", color: "#059669" },
+          testing: { icon: "🧪", color: "#db2777" },
+          refactor: { icon: "♻️", color: "#0891b2" },
+          bug_fix: { icon: "🐛", color: "#d92d20" },
+          feature: { icon: "✨", color: "#7c3aed" },
+          files_added: { icon: "➕", color: "#059669" },
+          cleanup: { icon: "🧹", color: "#d97706" },
+          minor_update: { icon: "🔧", color: "#6b7280" },
+          major_update: { icon: "⚡", color: "#7c3aed" },
+        };
+        return map[type] || { icon: "📌", color: "#6b7280" };
+      }
+
+      window.addEventListener("beforeunload", () =>
+        clearInterval(refreshTimer),
+      );
+    </script>
+  </body>
+</html>

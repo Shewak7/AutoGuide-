@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoGuide — Agent Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --bg2: #ffffff;
+        --bg3: #f0f2f5;
+        --bg4: #e8ebf0;
+        --border: #dde1e9;
+        --border2: #c8cdd8;
+        --text: #1a2233;
+        --text2: #4a5568;
+        --text3: #9aa3b2;
+        --accent: #1a6ef5;
+        --green: #12a150;
+        --yellow: #c07b12;
+        --red: #d92d20;
+        --purple: #7c3aed;
+        --mono: "JetBrains Mono", monospace;
+        --sans: "Syne", sans-serif;
+        --r: 6px;
+        --r2: 10px;
+        --shadow:
+          0 2px 12px rgba(26, 34, 51, 0.08), 0 1px 3px rgba(26, 34, 51, 0.05);
+        --shadow-md: 0 8px 32px rgba(26, 34, 51, 0.13);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(26, 110, 245, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 110, 245, 0.035) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .shell {
+        position: relative;
+        z-index: 1;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 24px 72px;
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 28px 0 24px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 48px;
+        animation: fadeDown 0.5s ease both;
+      }
+      .logo {
+        font-family: var(--sans);
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      .tagline {
+        color: var(--text3);
+        font-size: 11px;
+        margin-top: 4px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 3px rgba(18, 161, 80, 0.2);
+        animation: pulse 2s infinite;
+      }
+      .status-text {
+        font-size: 11px;
+        color: var(--text2);
+      }
+      .sys-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        text-align: right;
+      }
+
+      /* HERO */
+      .hero {
+        text-align: center;
+        margin-bottom: 52px;
+        animation: fadeUp 0.6s 0.1s ease both;
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(26, 110, 245, 0.07);
+        border: 1px solid rgba(26, 110, 245, 0.2);
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 10px;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+      .hero-eyebrow::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      .hero-title {
+        font-family: var(--sans);
+        font-size: clamp(30px, 5vw, 50px);
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.1;
+        letter-spacing: -1px;
+        margin-bottom: 14px;
+      }
+      .hero-title span {
+        color: var(--accent);
+      }
+      .hero-sub {
+        font-size: 13px;
+        color: var(--text3);
+        max-width: 480px;
+        margin: 0 auto;
+        line-height: 1.8;
+      }
+
+      /* DIVIDER */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .divider-line {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .divider-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-family: var(--sans);
+        font-weight: 700;
+      }
+
+      /* AGENT CARDS */
+      .agents-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 44px;
+        animation: fadeUp 0.6s 0.2s ease both;
+      }
+      @media (max-width: 720px) {
+        .agents-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .agent-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+      }
+      .agent-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+      }
+      .agent-card.blue:hover {
+        border-color: rgba(26, 110, 245, 0.4);
+      }
+      .agent-card.green:hover {
+        border-color: rgba(18, 161, 80, 0.4);
+      }
+      .agent-card.purple:hover {
+        border-color: rgba(124, 58, 237, 0.4);
+      }
+
+      .agent-card::before {
+        content: "";
+        display: block;
+        height: 3px;
+        width: 100%;
+      }
+      .agent-card.blue::before {
+        background: var(--accent);
+      }
+      .agent-card.green::before {
+        background: var(--green);
+      }
+      .agent-card.purple::before {
+        background: var(--purple);
+      }
+
+      .card-top {
+        padding: 18px 20px 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .agent-num {
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text3);
+        font-family: var(--sans);
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      .agent-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .blue .agent-icon {
+        background: rgba(26, 110, 245, 0.1);
+      }
+      .green .agent-icon {
+        background: rgba(18, 161, 80, 0.1);
+      }
+      .purple.agent-icon,
+      .purple .agent-icon {
+        background: rgba(124, 58, 237, 0.1);
+      }
+
+      .card-body {
+        padding: 14px 20px 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .agent-name {
+        font-family: var(--sans);
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 5px;
+        letter-spacing: -0.3px;
+      }
+      .agent-file {
+        font-size: 10px;
+        color: var(--text3);
+        font-family: var(--mono);
+        margin-bottom: 12px;
+      }
+      .agent-desc {
+        font-size: 12px;
+        color: var(--text2);
+        line-height: 1.75;
+        flex: 1;
+        margin-bottom: 16px;
+      }
+
+      .agent-features {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 20px;
+      }
+      .feat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text2);
+      }
+      .feat-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .blue .feat-dot {
+        background: var(--accent);
+      }
+      .green .feat-dot {
+        background: var(--green);
+      }
+      .purple .feat-dot {
+        background: var(--purple);
+      }
+
+      .agent-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: var(--r);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid;
+        cursor: pointer;
+        transition: all 0.18s;
+        text-decoration: none;
+      }
+      .blue .agent-btn {
+        background: rgba(26, 110, 245, 0.07);
+        border-color: rgba(26, 110, 245, 0.25);
+        color: var(--accent);
+      }
+      .blue .agent-btn:hover {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .green .agent-btn {
+        background: rgba(18, 161, 80, 0.07);
+        border-color: rgba(18, 161, 80, 0.25);
+        color: var(--green);
+      }
+      .green .agent-btn:hover {
+        background: var(--green);
+        color: #fff;
+        border-color: var(--green);
+      }
+      .purple .agent-btn {
+        background: rgba(124, 58, 237, 0.07);
+        border-color: rgba(124, 58, 237, 0.25);
+        color: var(--purple);
+      }
+      .purple .agent-btn:hover {
+        background: var(--purple);
+        color: #fff;
+        border-color: var(--purple);
+      }
+      .btn-arrow {
+        font-size: 14px;
+        transition: transform 0.18s;
+      }
+      .agent-btn:hover .btn-arrow {
+        transform: translateX(4px);
+      }
+
+      /* FOOTER */
+      .sys-footer {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        padding: 18px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        animation: fadeUp 0.6s 0.3s ease both;
+      }
+      .sys-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text2);
+      }
+      .sys-badge {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(26, 110, 245, 0.08);
+        color: var(--accent);
+        border: 1px solid rgba(26, 110, 245, 0.2);
+      }
+      .sys-badge.ok {
+        background: rgba(18, 161, 80, 0.08);
+        color: var(--green);
+        border-color: rgba(18, 161, 80, 0.2);
+      }
+      .sys-badge.purple {
+        background: rgba(124, 58, 237, 0.08);
+        color: var(--purple);
+        border-color: rgba(124, 58, 237, 0.2);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- HEADER -->
+      <header class="header">
+        <div>
+          <div class="logo">Auto<span>Guide</span></div>
+          <div class="tagline">Multi-Agent Project Intelligence System</div>
+        </div>
+        <div>
+          <div class="sys-label">System Status</div>
+          <div class="status-row">
+            <div class="dot"></div>
+            <span class="status-text">All agents online</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-eyebrow">Multi-Agent Hub</div>
+        <h1 class="hero-title">
+          Three Agents.<br /><span>One Unified Platform.</span>
+        </h1>
+        <p class="hero-sub">
+          Select an agent below to begin. Each agent serves a distinct role in
+          your project intelligence workflow.
+        </p>
+      </div>
+
+      <!-- DIVIDER -->
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-label">Select Agent</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- CARDS -->
+      <div class="agents-grid">
+        <!-- REPO AGENT → dashboard.html -->
+        <a class="agent-card blue" href="dashboard.html">
+          <div class="card-top">
+            <div><div class="agent-num">Agent 01</div></div>
+            <div class="agent-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"
+                  stroke="#1a6ef5"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="agent-name">Repo Agent</div>
+            <div class="agent-file">→ dashboard.html</div>
+            <div class="agent-desc">
+              Monitors repositories in real-time, runs dependency analysis,
+              evaluates module implementation status, and tracks commit
+              evolution across your codebase.
+            </div>
+            <div class="agent-features">
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Live webhook monitoring
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Module evaluation (Tool 6)
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Dependency graph (Tool 5)
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Proposal upload & extraction
+              </div>
+            </div>
+            <div class="agent-btn">
+              <span>Launch Repo Agent</span>
+              <span class="btn-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- PROGRESS AGENT → index.html -->
+        <a class="agent-card green" href="index.html">
+          <div class="card-top">
+            <div><div class="agent-num">Agent 02</div></div>
+            <div class="agent-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M18 20V10M12 20V4M6 20v-6"
+                  stroke="#12a150"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="agent-name">Progress Agent</div>
+            <div class="agent-file">→ index.html</div>
+            <div class="agent-desc">
+              Tracks project milestones, evaluates team contribution metrics,
+              and provides intelligent progress reporting aligned with your
+              proposal objectives.
+            </div>
+            <div class="agent-features">
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Milestone tracking
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Contribution metrics
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Objective alignment
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Progress reporting
+              </div>
+            </div>
+            <div class="agent-btn">
+              <span>Launch Progress Agent</span>
+              <span class="btn-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- MENTOR AGENT → main.html -->
+        <a class="agent-card purple" href="main.html">
+          <div class="card-top">
+            <div><div class="agent-num">Agent 03</div></div>
+            <div class="agent-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="#7c3aed"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M12 17v-1M12 13a2 2 0 10-2-2"
+                  stroke="#7c3aed"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="agent-name">Mentor Agent</div>
+            <div class="agent-file">→ main.html</div>
+            <div class="agent-desc">
+              Provides intelligent feedback, code quality insights, architecture
+              recommendations, and personalised guidance to elevate your project
+              to the next level.
+            </div>
+            <div class="agent-features">
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Code quality feedback
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Architecture recommendations
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Personalised guidance
+              </div>
+              <div class="feat">
+                <div class="feat-dot"></div>
+                Best practice insights
+              </div>
+            </div>
+            <div class="agent-btn">
+              <span>Launch Mentor Agent</span>
+              <span class="btn-arrow">→</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="sys-footer">
+        <div class="sys-item">
+          <span class="sys-badge ok">Active</span>
+          <span>AutoGuide v1.0 — Multi-Agent Intelligence</span>
+        </div>
+        <div class="sys-item">
+          <span class="sys-badge">API</span>
+          <span>http://localhost:5001</span>
+        </div>
+        <div class="sys-item">
+          <span class="sys-badge purple">3</span>
+          <span>Agents Registered</span>
+        </div>
+        <div class="sys-item" style="color: var(--text3); font-size: 10px">
+          Built on AutoEval360 Engine
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

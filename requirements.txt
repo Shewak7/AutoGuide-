@@ -1,0 +1,8 @@
+crewai>=0.28.0
+flask>=3.0.0
+flask-cors>=4.0.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+# Optional — install for faster / more accurate code parsing
+# tree-sitter-languages>=1.10.2
+# tree-sitter>=0.21.0

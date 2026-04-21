@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoEval360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --surface: #ffffff;
+        --card: #ffffff;
+        --border: #e4e7ec;
+        --border2: #d0d5dd;
+
+        --accent: #1a6ef5;
+        --accent2: #12a150;
+        --warn: #c07b12;
+        --danger: #d92d20;
+
+        --muted: #667085;
+        --text: #101828;
+        --text2: #344054;
+
+        --mono: "IBM Plex Mono", monospace;
+        --sans: "DM Sans", sans-serif;
+
+        --radius: 10px;
+        --shadow:
+          0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+        --shadow-md:
+          0 4px 8px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        min-height: 100vh;
+      }
+
+      header {
+        padding: 16px 32px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: 0 1px 0 var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-icon {
+        width: 28px;
+        height: 28px;
+        background: var(--accent);
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: white;
+      }
+
+      .logo {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text);
+      }
+
+      .logo span {
+        color: var(--accent);
+      }
+
+      main {
+        max-width: 900px;
+        margin: auto;
+        padding: 36px 32px;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .panel-head {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+        background: #fafbfc;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panel-body {
+        padding: 22px 20px;
+      }
+
+      .status-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .status-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .status-value {
+        font-size: 26px;
+        font-weight: 700;
+        font-family: var(--mono);
+        letter-spacing: -0.02em;
+      }
+
+      .status-summary {
+        color: var(--text2);
+        line-height: 1.65;
+        font-size: 13.5px;
+        max-width: 680px;
+      }
+
+      .status-STALLED {
+        color: var(--danger);
+      }
+      .status-ACTIVE {
+        color: var(--accent2);
+      }
+      .status-SLOWING {
+        color: var(--warn);
+      }
+      .status-COMPLETE {
+        color: var(--accent2);
+      }
+
+      /* Status dot */
+      .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background: var(--muted);
+        vertical-align: middle;
+        position: relative;
+        top: -1px;
+      }
+
+      .status-ACTIVE .status-dot,
+      .status-COMPLETE .status-dot {
+        background: var(--accent2);
+        box-shadow: 0 0 0 3px rgba(18, 161, 80, 0.18);
+      }
+
+      .status-STALLED .status-dot {
+        background: var(--danger);
+        box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.15);
+      }
+
+      .status-SLOWING .status-dot {
+        background: var(--warn);
+        box-shadow: 0 0 0 3px rgba(192, 123, 18, 0.15);
+      }
+
+      .report {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .section {
+        border-left: 2px solid var(--border2);
+        padding-left: 14px;
+        transition: border-color 0.2s;
+      }
+
+      .section:hover {
+        border-left-color: var(--accent);
+      }
+
+      .section-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--accent);
+        letter-spacing: 0.01em;
+      }
+
+      .section-text {
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text2);
+        white-space: pre-wrap;
+      }
+
+      .risk-badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        padding: 3px 9px;
+        border-radius: 4px;
+        letter-spacing: 0.06em;
+        font-weight: 500;
+      }
+
+      .risk-LOW {
+        background: rgba(18, 161, 80, 0.08);
+        color: var(--accent2);
+        border: 1px solid rgba(18, 161, 80, 0.25);
+      }
+
+      .risk-MEDIUM {
+        background: rgba(26, 110, 245, 0.08);
+        color: var(--accent);
+        border: 1px solid rgba(26, 110, 245, 0.25);
+      }
+
+      .risk-HIGH {
+        background: rgba(192, 123, 18, 0.09);
+        color: var(--warn);
+        border: 1px solid rgba(192, 123, 18, 0.25);
+      }
+
+      .risk-CRITICAL {
+        background: rgba(217, 45, 32, 0.08);
+        color: var(--danger);
+        border: 1px solid rgba(217, 45, 32, 0.22);
+      }
+
+      .empty {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <circle
+            cx="8"
+            cy="8"
+            r="6"
+            stroke="white"
+            stroke-width="1.5"
+            fill="none"
+          />
+          <path
+            d="M5 8l2 2 4-4"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="logo">Auto<span>Eval</span>360</div>
+    </header>
+
+    <main>
+      <!-- DEVELOPMENT STATUS -->
+      <div class="panel">
+        <div class="panel-head">Development Status</div>
+        <div class="panel-body">
+          <div class="status-box">
+            <div id="status" class="status-value">Loading...</div>
+            <div id="summary" class="status-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENTOR REPORT -->
+      <div class="panel">
+        <div class="panel-head">
+          Mentor Report
+          <span id="risk" class="risk-badge"></span>
+        </div>
+        <div class="panel-body">
+          <div id="report" class="report">
+            <div class="empty">Waiting for analysis...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      API = "http://localhost:5001";
+
+      function formatSections(text) {
+        if (!text) return [];
+        parts = text.split(/\n###\s+/);
+        return parts.map((p) => {
+          lines = p.split("\n");
+          title = lines[0].replace(/^#+\s*/, "");
+          content = lines.slice(1).join("\n");
+          return { title, content };
+        });
+      }
+
+      async function load() {
+        evaluate = await fetch(API + "/api/evaluate").then((r) => r.json());
+        mentor = await fetch(API + "/api/mentor").then((r) => r.json());
+
+        status = (evaluate.development_status || "").toUpperCase();
+        statusEl = document.getElementById("status");
+        statusEl.innerHTML = `<span class="status-dot"></span>${status || "--"}`;
+        statusEl.className = "status-value status-" + status;
+
+        document.getElementById("summary").textContent = evaluate.summary || "";
+
+        risk = parseFloat(mentor.risk_score) || 0;
+        lvl = "LOW";
+        if (risk >= 0.75) lvl = "CRITICAL";
+        else if (risk >= 0.55) lvl = "HIGH";
+        else if (risk >= 0.35) lvl = "MEDIUM";
+
+        riskEl = document.getElementById("risk");
+        riskEl.textContent = lvl;
+        riskEl.className = "risk-badge risk-" + lvl;
+
+        sections = formatSections(mentor.mentor_guidance || "");
+        container = document.getElementById("report");
+
+        if (!sections.length) {
+          container.innerHTML = '<div class="empty">No mentor report yet</div>';
+          return;
+        }
+
+        container.innerHTML = sections
+          .map(
+            (s) => `
+<div class="section">
+  <div class="section-title">${s.title}</div>
+  <div class="section-text">${s.content}</div>
+</div>`,
+          )
+          .join("");
+      }
+
+      load();
+      setInterval(load, 10000);
+    </script>
+  </body>
+</html>
